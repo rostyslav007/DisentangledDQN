@@ -1,0 +1,25 @@
+# Scenario 3: Disentangled DQN with Split Heads
+# Separate heads for Qe and Qi, action selection: argmax(Qe + 0.5*Qi)
+
+env_name: "MiniGrid-DoorKey-8x8-v0"
+learning_rate: 0.0001
+gamma: 0.99
+batch_size: 32
+epsilon_start: 1.0
+epsilon_end: 0.1
+epsilon_decay: 100000
+buffer_size: 10000
+target_update: 50
+num_episodes: 10000
+num_actions: 4
+
+# Intrinsic motivation parameters
+beta: 0.5  # Weight for combining Q-values: Q_total = Qe + 0.5*Qi
+intrinsic_bonus_scale: 1.0  # Scaling for count-based bonus
+
+# Network architecture
+hidden_size: 128  # Hidden layer size for each head
+
+# Scenario identifier
+scenario_name: "Scenario3_DisentangledDQN"
+description: "Disentangled DQN with separate Qe and Qi heads"

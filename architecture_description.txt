@@ -1,0 +1,84 @@
+The architecture is a single neural network with a shared body and two heads.
+
+Think of it as a "Y" shaped network.
+1. 📥 The InputThe input is the raw state from the environment,
+like the screen image from MiniGrid.2.
+
+🧠 The Shared Body (or "Trunk")
+The input image first goes through a large shared network.
+This is typically a Convolutional Neural Network (CNN).
+Purpose: This body's job is to do all the heavy lifting.
+It learns to "see" and "understand" the visual features of the world—like
+"that's a wall," "that's a key," "that's the agent."
+It compresses the high-dimensional image into a low-dimensional feature vector (a "summary" of the state).
+
+3. 🔱 The SplitThe feature vector (the "summary") from the body is then fed into two separate,
+smaller networks called "heads."
+
+4. ✌️ The Two Heads
+These heads are usually simple Multi-Layer Perceptrons (MLPs).
+They are not shared.
+
+Head 1: The "Conservative" Head (Qe)
+Input: The feature vector from the body.
+Output: The Q-values for the extrinsic reward (e.g., Qe(s, action_up), Qe(s, action_down)).
+
+Head 2: The "Curious" Head Qi
+Input: The same feature vector from the body.
+Output: The Q-values for the intrinsic reward (e.g., Qi(s, action_up), Qi(s, action_down)$).
+
+This "1-body-2-heads" design is very efficient because both heads can learn from the same powerful visual features extracted by the shared CNN.
+
+
+1. 🏛️ How Qe (Conservative) is Learned
+
+This head learns the true value of the task.
+Its only goal is to predict the discounted sum of future extrinsic rewards re.
+When you sample a batch from the buffer, you train this head using the standard DQN loss (e.g., MSE)
+on this target:
+
+Yt^e = r_e + gamma8max_{a'} Q_e^{target}(s', a')
+
+Yt^e: The target value for the Qe head
+r_e: The extrinsic reward (e.g., +1 for finding the goal, 0 otherwise).
+
+gamma: The discount factor (e.g., 0.99)
+Q_e^{target}: The "target network" copy of your conservative head.
+
+The loss for this head is: Loss_e = (Y_t^e - Q_e(s, a))^2.
+
+2. 🧭 How Qi (Curious) is Learned
+
+This head learns the true value of exploration.
+Its only goal is to predict the discounted sum of future intrinsic rewards ri.
+When you sample that same batch, you train this head using its own target:
+Y_t^i = r_i + gamma * max_{a'} Q_i^{target}(s', a')
+Y_t^i: The target value for the Qi head.
+ri: The intrinsic reward (e.g., the novelty score from RND).
+gamma: The same discount factor.
+Q_i^{target}: The "target network" copy of your curious head.
+The loss for this head is: Loss_i = (Y_t^i - Q_i(s, a))^2
+
+
+So, the "definition" is:
+Q_e(s, a) is the output of the first head, which is trained only on re. It becomes the function that predicts the future sum of r_e.
+Q_i(s, a) is the output of the second head, which is trained only on ri. It becomes the function that predicts the future sum of r_i.
+
+Your total loss for backpropagation is just Loss_{total} = Loss_e + Loss_i. This combined loss trains both heads and the shared body simultaneously, while keeping their learning goals "pure."
+
+DQN requirements:
+should implement target network
+
+💡 How to Implement It (Crucial Detail)
+You cannot use the (7, 7, 3)
+image observation as the key for your count dictionary.
+It's too high-dimensional.
+Instead, you must get the underlying discrete state.
+Wrap the Environment: You need to get the agent's (x, y) position and orientation.
+The gym-minigrid library has wrappers for this,
+but the simplest way is to access the agent's properties directly (or use the TupleObsWrapper).
+Create the State "Key": Your state s for the dictionary should be a simple tuple,
+like:s_key = (agent_x, agent_y, agent_direction, has_key)
+Update and Reward:
+At each step, get this s_key.count[s_key] += 1, ri = 1.0 / sqrt{count}[s_key]
+Feed this ri to your Q_i head's learning target.

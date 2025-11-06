@@ -1,0 +1,19 @@
+# Scenario 1: Vanilla DQN (Fast Training Config)
+# Optimized for faster experiments
+
+env_name: "MiniGrid-DoorKey-8x8-v0"
+learning_rate: 0.0005  # Increased for faster learning
+gamma: 0.99
+batch_size: 64  # Larger batches for GPU efficiency
+epsilon_start: 1.0
+epsilon_end: 0.1
+epsilon_decay: 50000  # Faster decay
+buffer_size: 50000  # Larger buffer
+target_update: 100  # Less frequent updates
+num_episodes: 1000  # Reduced for testing (10x faster)
+num_actions: 4
+max_steps: 100  # Reduce max episode length (was 640)
+
+# Scenario identifier
+scenario_name: "Scenario1_VanillaDQN_Fast"
+description: "Fast vanilla DQN for testing with reduced episodes and max_steps"

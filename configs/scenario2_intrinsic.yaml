@@ -1,0 +1,22 @@
+# Scenario 2: DQN with Intrinsic Motivation
+# Single network trained on r_total = r_e + 0.5 * r_i
+
+env_name: "MiniGrid-DoorKey-8x8-v0"
+learning_rate: 0.0001
+gamma: 0.99
+batch_size: 32
+epsilon_start: 1.0
+epsilon_end: 0.1
+epsilon_decay: 100000
+buffer_size: 10000
+target_update: 50
+num_episodes: 10000
+num_actions: 4
+
+# Intrinsic motivation parameters
+intrinsic_weight: 0.5  # Beta coefficient: r_total = r_e + 0.5 * r_i
+intrinsic_bonus_scale: 1.0  # Scaling for count-based bonus
+
+# Scenario identifier
+scenario_name: "Scenario2_IntrinsicMotivation"
+description: "DQN with count-based intrinsic motivation (r_e + 0.5*r_i)"

@@ -1,0 +1,16 @@
+# Timing test config - minimal run for benchmarking
+env_name: "MiniGrid-DoorKey-8x8-v0"
+learning_rate: 0.0005
+gamma: 0.99
+batch_size: 64
+epsilon_start: 1.0
+epsilon_end: 0.1
+epsilon_decay: 1000
+buffer_size: 5000
+target_update: 100
+num_episodes: 10  # Just 10 episodes for timing
+num_actions: 4
+max_steps: 100  # Reduced episode length
+
+scenario_name: "Timing_Test_Vanilla"
+description: "Minimal run for timing benchmark"
